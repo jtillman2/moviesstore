@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Include Movie Petitions</h1>
+    {% if user.is_authenticated %}
+      <a class="btn btn-primary" href="{% url 'petitions.create' %}">New Petition</a>
+    {% else %}
+      <a class="btn btn-outline-primary" href="{% url 'accounts.login' %}?next={% url 'petitions.create' %}">Sign in to propose</a>
+    {% endif %}
+  </div>
+
+  {% if petitions %}
+    <ul class="list-group">
+      {% for p in petitions %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+          <a href="{% url 'petitions.detail' p.slug %}"><strong>{{ p.title }}</strong></a>
+          <div class="text-muted small">by {{ p.created_by }} • {{ p.created_at|date:"M d, Y" }}</div>
+        </div>
+        <span class="badge bg-secondary rounded-pill">{{ p.votes_count }} vote{{ p.votes_count|pluralize }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No petitions yet. Be the first to <a href="{% url 'petitions.create' %}">propose a movie</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

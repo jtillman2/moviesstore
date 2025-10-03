@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+  <div class="mb-3">
+    <h1 class="h3">{{ petition.title }}</h1>
+    <div class="text-muted small">Proposed by {{ petition.created_by }} on {{ petition.created_at|date:"M d, Y" }}</div>
+  </div>
+
+  {% if petition.description %}
+    <p>{{ petition.description|linebreaks }}</p>
+  {% else %}
+    <p class="text-muted">No description provided.</p>
+  {% endif %}
+
+  <div class="d-flex align-items-center gap-2 my-3">
+    <span class="badge bg-secondary">{{ petition.votes_count }} vote{{ petition.votes_count|pluralize }}</span>
+
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'petitions.vote' petition.slug %}">
+        {% csrf_token %}
+        {% if user_has_voted %}
+          <button class="btn btn-outline-danger" type="submit">Remove my vote</button>
+        {% else %}
+          <button class="btn btn-success" type="submit">Vote for this</button>
+        {% endif %}
+      </form>
+    {% else %}
+      <a class="btn btn-outline-primary" href="{% url 'accounts.login' %}?next={{ request.path }}">Sign in to vote</a>
+    {% endif %}
+  </div>
+
+  <a href="{% url 'petitions.index' %}">&larr; All petitions</a>
+</div>
+{% endblock %}
